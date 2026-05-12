@@ -118,7 +118,17 @@ export async function getMyQuestions(req, res) {
     const userId = req.user.userId;
 
     const result = await pool.query(
-      "SELECT id, title, body, image_url, user_id FROM questions WHERE user_id = $1 ORDER BY id DESC",
+      `SELECT 
+          q.id,
+          q.title,
+          q.body,
+          q.image_url,
+          q.user_id,
+          u.username
+      FROM questions q
+      JOIN users u ON q.user_id = u.id
+      WHERE q.user_id = $1
+      ORDER BY q.id DESC`,
       [userId]
     );
 

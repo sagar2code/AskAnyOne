@@ -224,6 +224,20 @@ fun HomeScreen(
                     Button(
                         onClick = {
                             showMenu = false
+                            navController.navigate("ask_ai")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = amber )
+                    ) {
+                        Text("Ask AI", color = Color.Black)
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Button(
+                        onClick = {
+                            showMenu = false
                             appViewModel.logout {
                                 navController.navigate("start") {
                                     popUpTo("home") { inclusive = true }

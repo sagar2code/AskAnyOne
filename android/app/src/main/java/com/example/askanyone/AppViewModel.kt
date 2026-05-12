@@ -26,6 +26,9 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.asRequestBody
+import com.example.askanyone.models.FcmTokenRequest
+import com.google.firebase.messaging.FirebaseMessaging
+import com.example.askanyone.models.AiResponse
 
 
 class AppViewModel(application : Application) : AndroidViewModel(application) { // class Child(x: X) : Parent(x)
@@ -89,6 +92,7 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
                     if (tokenValue != null) {              //most of the time it wont be null but we are doing it for safety
                         token = tokenValue
                         tokenManager.saveToken(tokenValue)
+                        saveFcmToken()
                         onSuccess()
                     } else {
                         loginError = "Token missing"
@@ -121,6 +125,7 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
                         if (tokenValue != null) {
                             tokenManager.saveToken(tokenValue)
                             token = tokenValue
+                            saveFcmToken()
                         } else {
                             googleError = "Invalid server response"
                         }
@@ -153,6 +158,7 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
                         token = tokenValue
                         needsUsername = false
                         pendingGoogleToken = null
+                        saveFcmToken()
                     }
                 } else {
                     googleError = parseErrorMessage(response.errorBody()?.string())
@@ -160,6 +166,63 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
 
             } catch (e: Exception) {
                 googleError = "Failed to complete registration"
+            }
+        }
+    }
+
+    fun saveFcmToken() {
+        viewModelScope.launch {
+            try {
+                FirebaseMessaging.getInstance().token.addOnSuccessListener { fcmToken -> //addOnSuccessListener( function_to_run_when_success )
+                    viewModelScope.launch {
+                        try {
+                            val savedToken = tokenManager.getToken() ?: return@launch
+                            RetrofitClient.api.updateFcmToken(
+                                token = "Bearer $savedToken",
+                                request = FcmTokenRequest(fcmToken)
+                            )
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun askAI(question: String, imageUri: Uri?, context: Context, onResult: (String?, String?) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val savedToken = tokenManager.getToken() ?: run {
+                    onResult(null, "Not logged in")
+                    return@launch
+                }
+
+                val questionBody = question.toRequestBody("text/plain".toMediaType())
+
+                var imagePart: MultipartBody.Part? = null
+                if (imageUri != null) {
+                    val file = uriToFile(context, imageUri)
+                    val requestFile = file.asRequestBody("image/*".toMediaType())
+                    imagePart = MultipartBody.Part.createFormData("image", file.name, requestFile)
+                }
+
+                val response = RetrofitClient.api.askAI(
+                    token = "Bearer $savedToken",
+                    question = questionBody,
+                    image = imagePart
+                )
+
+                if (response.isSuccessful) {
+                    onResult(response.body()?.answer, null)
+                } else {
+                    onResult(null, parseErrorMessage(response.errorBody()?.string()))
+                }
+
+            } catch (e: Exception) {
+                onResult(null, e.message ?: "AI request failed")
             }
         }
     }

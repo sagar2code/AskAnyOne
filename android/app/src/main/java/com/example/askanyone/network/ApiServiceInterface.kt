@@ -1,9 +1,11 @@
 package com.example.askanyone.network
 
+import com.example.askanyone.models.AiResponse
 import com.example.askanyone.models.Answer
 import com.example.askanyone.models.CompleteGoogleRequest
 import com.example.askanyone.models.CreateAnswerRequest
 import com.example.askanyone.models.CreateQuestionRequest
+import com.example.askanyone.models.FcmTokenRequest
 import com.example.askanyone.models.GoogleRequest
 import com.example.askanyone.models.GoogleResponse
 import com.example.askanyone.models.LoginRequest
@@ -25,6 +27,12 @@ import retrofit2.http.Path
 
 interface ApiServiceInterface {
 
+    @POST("users/fcm-token")
+    suspend fun updateFcmToken(
+        @Header("Authorization") token: String,
+        @Body request: FcmTokenRequest
+    ): Response<Unit>
+
     // @Body means convert it into json and then send it via json body
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest):  Response<LoginResponse>  //Converts Kotlin to JSON using GSON
@@ -35,6 +43,8 @@ interface ApiServiceInterface {
 
     @GET("questions")
     suspend fun getAllQuestions() : Response<List<Question>>
+
+
 
     /*@POST("questions")
     suspend fun addQuestion(
@@ -78,6 +88,14 @@ interface ApiServiceInterface {
     suspend fun getMyQuestions(
         @Header("Authorization") token: String
     ): Response<List<Question>>
+
+    @Multipart
+    @POST("questions/ai")
+    suspend fun askAI(
+        @Header("Authorization") token: String,
+        @Part("question") question: RequestBody,
+        @Part image: MultipartBody.Part?
+    ): Response<AiResponse>
 
     @POST("auth/google")
     suspend fun googleLogin(

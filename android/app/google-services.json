@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "524926722649",
+    "project_id": "askanyone-489009",
+    "storage_bucket": "askanyone-489009.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:524926722649:android:3e30cf8ffe8510def10748",
+        "android_client_info": {
+          "package_name": "com.example.askanyone"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "524926722649-6l7nioc1mpnps49uj9iovaroetg0lp66.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFs39X04YHPuQ74_ja9MkdAkG1bMn5el8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "524926722649-6l7nioc1mpnps49uj9iovaroetg0lp66.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

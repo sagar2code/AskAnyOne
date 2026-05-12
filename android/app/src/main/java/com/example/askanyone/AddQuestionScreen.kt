@@ -1,6 +1,7 @@
 package com.example.askanyone
 
 import android.net.Uri
+import android.service.autofill.OnClickAction
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -34,6 +35,9 @@ fun AddQuestionScreen(
     var imageUri by remember { mutableStateOf<Uri?>(null) }
 
     // Image picker launcher
+    // you can use  intents
+    // contract internally uses an intent for it with that it acesses it
+    // getContent makes it return a nullable Uri
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
@@ -123,7 +127,7 @@ fun AddQuestionScreen(
 
         // Add Image Button
         OutlinedButton(
-            onClick = { imagePicker.launch("image/*") },
+                onClick = { imagePicker.launch("image/*") },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = amber)
@@ -135,6 +139,29 @@ fun AddQuestionScreen(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
+
+        if(imageUri!=null){
+            Button(
+                onClick ={
+                    imageUri=null
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                ,shape =RoundedCornerShape(12.dp)
+                    , colors = ButtonDefaults.buttonColors(containerColor = amber)
+            ){
+                Text(
+                    "Remove Image",
+                    color = Color.Black,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+        }
 
         // Post Button
         Button(
