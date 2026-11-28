@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient { //object means one single object for the whole app
    // private const val BASE_URL = "http://10.0.2.2:5001/"
-    private const val BASE_URL ="http://10.79.128.222:5001"
+    private const val BASE_URL ="http://192.168.55.222:5001"
     // the PCs localhost is this
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply { // used for debugging
@@ -23,6 +23,7 @@ object RetrofitClient { //object means one single object for the whole app
         .readTimeout(60, TimeUnit.SECONDS)     // for increasing the timeout for response for openai response
         .writeTimeout(60, TimeUnit.SECONDS) //adds logging
         .build()
+
 
     val api: ApiServiceInterface = Retrofit.Builder()//building retrofit
         .baseUrl(BASE_URL)//setting base URL

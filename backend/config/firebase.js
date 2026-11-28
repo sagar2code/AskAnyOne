@@ -10,6 +10,7 @@ admin.initializeApp({
 
 export default admin;
 
+
 /*
 imports the Firebase Admin SDK
 authenticates your backend with Firebase

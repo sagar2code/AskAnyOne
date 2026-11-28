@@ -169,12 +169,13 @@ fun LoginScreen(
                     )
                 }
 
-
+    
                 Spacer(modifier = Modifier.height(10.dp))
 
                 OutlinedButton(
                     onClick = {
 
+                        //First sign the user out of Google, and once the sign-out is complete, use the launcher to launch Google's Sign-In Activity again.
                         googleSignInClient.signOut().addOnCompleteListener {
                             launcher.launch(googleSignInClient.signInIntent)
                         }

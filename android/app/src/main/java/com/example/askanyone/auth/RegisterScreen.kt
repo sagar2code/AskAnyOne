@@ -44,18 +44,27 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+
+
+    //IMPORTANT
     LaunchedEffect(appViewModel.needsUsername) {
         if (appViewModel.needsUsername) {
             navController.navigate("choose_username")
         }
     }
+    
+    //It is an object that tells Google "When the user signs in, these are the things I want."
+    //GoogleSignInOptions.DEFAULT_SIGN_IN gives basic things like name , profile etc
     val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
         .requestIdToken("524926722649-6l7nioc1mpnps49uj9iovaroetg0lp66.apps.googleusercontent.com")//with this it gives id token for verification
         .requestEmail()
         .build()
 
+    // the object actually communicates with Google Sign-In services.
     val googleSignInClient = GoogleSignIn.getClient(context, gso)
 
+    //launch() takes an Intent as its argument.
+    //That Intent tells Android which Activity to launch.
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->

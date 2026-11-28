@@ -85,7 +85,7 @@ export async function loginController(req , res){
     const token = jwt.sign(
       { userId: user.id },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "2h" }
     );
 
     res.json({ token });
@@ -140,10 +140,10 @@ a basic example of what payload may look like depending on account etc etc
       const user = userResult.rows[0];
        
 
-  if (user.provider !== "google") {
-    return res.status(400).json({
-      error: "Account exists with email/password. Use normal login." });
-    }
+      if (user.provider !== "google") {
+        return res.status(400).json({
+          error: "Account exists with email/password. Use normal login." });
+        }
 
 
       const token = jwt.sign(
@@ -197,14 +197,14 @@ export async function completeGoogleRegistration(req, res) {
   } catch (err) {
     console.error(err);
     if (err.code === "23505") {
-  if (err.constraint === "users_email_key") {
-    return res.status(409).json({ error: "Email already exists" });
-  }
+      if (err.constraint === "users_email_key") {
+        return res.status(409).json({ error: "Email already exists" });
+      }
 
-  if (err.constraint === "users_username_key") {
-    return res.status(409).json({ error: "Username already taken" });
-  }
-}
+      if (err.constraint === "users_username_key") {
+        return res.status(409).json({ error: "Username already taken" });
+      }
+    }
     res.status(500).json({ error: "Registration failed" });
   }
 }

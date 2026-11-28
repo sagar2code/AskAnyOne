@@ -20,6 +20,9 @@ class TokenManager(private val context: Context) {
         }
     }
 //context.dataStore.data is like a flow , we need first to take the first one
+    //Flow: context.dataStore.data returns a Flow, which is an asynchronous stream that emits the
+   // current preferences and any future updates. Calling .first() waits for the first emitted value
+   //(the current contents of the DataStore) and then stops collecting.
     suspend fun getToken(): String? {
         val prefs = context.dataStore.data.first()
         return prefs[TOKEN_KEY]

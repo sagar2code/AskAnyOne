@@ -75,9 +75,10 @@ fun AppNavigation(
             MyDoubtsScreen(navController, appViewModel)
         }
 
-        composable("ask_ai") {
-            AskAIScreen(navController, appViewModel)
+        composable("search") {
+            SearchScreen(navController, appViewModel)
         }
+
 
     }
 }

@@ -1,14 +1,5 @@
 package com.example.askanyone
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -17,9 +8,18 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 
 @Composable
 fun HomeScreen(
@@ -27,7 +27,7 @@ fun HomeScreen(
     appViewModel: AppViewModel
 ) {
     LaunchedEffect(Unit) {
-        appViewModel.fetchQuestions() // loads the question into question list
+        appViewModel.fetchQuestions()
     }
 
     ShowToast(appViewModel.getQuestionError) { appViewModel.getQuestionError = null }
@@ -35,7 +35,7 @@ fun HomeScreen(
     ShowToast(appViewModel.deleteQuestionError) { appViewModel.deleteQuestionError = null }
 
     val questions = appViewModel.questions
-    var showMenu by remember { mutableStateOf(false) }// a boolean variable used to control the menu
+    var showMenu by remember { mutableStateOf(false) }
 
     val forestGreen = Color(0xFF064E3B)
     val amber = Color(0xFFF59E0B)
@@ -52,7 +52,6 @@ fun HomeScreen(
                 .padding(16.dp)
         ) {
 
-            // Top bar row (Only Others button now)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -69,21 +68,16 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize()
-            ) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(questions) { q ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 6.dp),//spacing between the cards
+                            .padding(vertical = 6.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-                        onClick = {
-
-                            navController.navigate("question_detail/${q.id}")
-                        }
+                        onClick = { navController.navigate("question_detail/${q.id}") }
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
 
@@ -95,7 +89,6 @@ fun HomeScreen(
 
                             Spacer(modifier = Modifier.height(2.dp))
 
-                            // Title + Delete in same row
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -130,15 +123,15 @@ fun HomeScreen(
                             )
                         }
                     }
-
                 }
             }
         }
 
+        // Dim background behind drawer
         AnimatedVisibility(
             visible = showMenu,
-            enter = fadeIn(),//how it appears
-            exit = fadeOut() //how it disappears
+            enter = fadeIn(),
+            exit = fadeOut()
         ) {
             Box(
                 modifier = Modifier
@@ -148,14 +141,11 @@ fun HomeScreen(
             )
         }
 
+        // Drawer
         AnimatedVisibility(
             visible = showMenu,
-            enter = slideInHorizontally(
-                initialOffsetX = { fullWidth -> fullWidth }
-            ) + fadeIn(),
-            exit = slideOutHorizontally(
-                targetOffsetX = { fullWidth -> fullWidth }
-            ) + fadeOut(),
+            enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
+            exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
             modifier = Modifier.align(Alignment.CenterEnd)
         ) {
             Card(
@@ -171,19 +161,16 @@ fun HomeScreen(
                         .fillMaxSize()
                         .padding(16.dp)
                 ) {
-                     // top row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        //others text
                         Text(
                             "Others",
                             style = MaterialTheme.typography.titleLarge,
                             color = amber
                         )
-                         // others button which changes the show menu
                         TextButton(onClick = { showMenu = false }) {
                             Text("Close ✕", color = amber)
                         }
@@ -207,6 +194,21 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
+                    // NEW: opens the separate search screen
+                    Button(
+                        onClick = {
+                            showMenu = false
+                            navController.navigate("search")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = amber)
+                    ) {
+                        Text("Search", color = Color.Black)
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
                     Button(
                         onClick = {
                             showMenu = false
@@ -217,20 +219,6 @@ fun HomeScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = amber)
                     ) {
                         Text("My Doubts", color = Color.Black)
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Button(
-                        onClick = {
-                            showMenu = false
-                            navController.navigate("ask_ai")
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = amber )
-                    ) {
-                        Text("Ask AI", color = Color.Black)
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -255,6 +243,3 @@ fun HomeScreen(
         }
     }
 }
-
-
-

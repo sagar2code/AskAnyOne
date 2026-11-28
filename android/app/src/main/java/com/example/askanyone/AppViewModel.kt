@@ -11,7 +11,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.askanyone.models.Answer
 import com.example.askanyone.models.CompleteGoogleRequest
 import com.example.askanyone.models.CreateAnswerRequest
-import com.example.askanyone.models.CreateQuestionRequest
 import com.example.askanyone.models.GoogleRequest
 import com.example.askanyone.models.LoginRequest
 import com.example.askanyone.models.Question
@@ -28,7 +27,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.asRequestBody
 import com.example.askanyone.models.FcmTokenRequest
 import com.google.firebase.messaging.FirebaseMessaging
-import com.example.askanyone.models.AiResponse
 
 
 class AppViewModel(application : Application) : AndroidViewModel(application) { // class Child(x: X) : Parent(x)
@@ -65,6 +63,12 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
     var needsUsername by mutableStateOf(false)
     var pendingGoogleToken: String? by mutableStateOf(null)
     var googleError: String? by mutableStateOf(null)
+
+
+    var searchResults by mutableStateOf<List<Question>>(emptyList())
+    var searchError: String? by mutableStateOf(null)
+    var isSearching by mutableStateOf(false)
+    var hasSearched by mutableStateOf(false)
 
     private fun parseErrorMessage(errorBody: String?): String {// retrofit doesnt automatically parse error jsons ,, so we manually do it
         return try {
@@ -192,40 +196,7 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
         }
     }
 
-    fun askAI(question: String, imageUri: Uri?, context: Context, onResult: (String?, String?) -> Unit) {
-        viewModelScope.launch {
-            try {
-                val savedToken = tokenManager.getToken() ?: run {
-                    onResult(null, "Not logged in")
-                    return@launch
-                }
 
-                val questionBody = question.toRequestBody("text/plain".toMediaType())
-
-                var imagePart: MultipartBody.Part? = null
-                if (imageUri != null) {
-                    val file = uriToFile(context, imageUri)
-                    val requestFile = file.asRequestBody("image/*".toMediaType())
-                    imagePart = MultipartBody.Part.createFormData("image", file.name, requestFile)
-                }
-
-                val response = RetrofitClient.api.askAI(
-                    token = "Bearer $savedToken",
-                    question = questionBody,
-                    image = imagePart
-                )
-
-                if (response.isSuccessful) {
-                    onResult(response.body()?.answer, null)
-                } else {
-                    onResult(null, parseErrorMessage(response.errorBody()?.string()))
-                }
-
-            } catch (e: Exception) {
-                onResult(null, e.message ?: "AI request failed")
-            }
-        }
-    }
     fun register(email: String, password: String, username :String, onSuccess: () -> Unit) {
         registerError = null
 
@@ -238,6 +209,7 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
                     if (tokenValue != null) {
                         token = tokenValue
                         tokenManager.saveToken(tokenValue)
+                        saveFcmToken()
                         onSuccess()
                     } else {
                         registerError = "Token missing"
@@ -261,8 +233,18 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
 
     fun logout(onDone: () -> Unit) {
         viewModelScope.launch {
+            try {
+                val savedToken = tokenManager.getToken()
+                if (savedToken != null) {
+                    RetrofitClient.api.deleteFcmToken("Bearer $savedToken")
+                }
+            } catch (e: Exception) {
+                e.printStackTrace() // don't block logout if this fails
+            }
+
             tokenManager.clearToken()
             token = null
+            clearSearch()
             onDone()
         }
     }
@@ -493,6 +475,51 @@ class AppViewModel(application : Application) : AndroidViewModel(application) { 
                 myQuestionsError = e.message ?: "Failed to load my doubts"
             }
         }
+    }
+
+
+    fun searchQuestions(query: String) {
+        val q = query.trim()
+        if (q.length < 2) {
+            searchError = "Type at least 2 characters"
+            return
+        }
+        searchError = null
+        isSearching = true
+
+        viewModelScope.launch {
+            try {
+                val savedToken = tokenManager.getToken()
+                if (savedToken == null) {
+                    searchError = "Not logged in"
+                    return@launch
+                }
+
+                val response = RetrofitClient.api.searchQuestions(q, "Bearer $savedToken")
+
+                if (response.isSuccessful) {
+                    searchResults = response.body() ?: emptyList()
+                    hasSearched = true
+                } else {
+                    searchError = parseErrorMessage(response.errorBody()?.string())
+                    if (response.code() == 403) {
+                        kotlinx.coroutines.delay(5000)
+                        logout { }
+                    }
+                }
+            } catch (e: Exception) {
+                searchError = e.message ?: "Search failed"
+            } finally {
+                isSearching = false
+            }
+        }
+    }
+
+    fun clearSearch() {
+        searchResults = emptyList()
+        hasSearched = false
+        isSearching = false
+        searchError = null
     }
 
 }

@@ -1,10 +1,8 @@
 package com.example.askanyone.network
 
-import com.example.askanyone.models.AiResponse
 import com.example.askanyone.models.Answer
 import com.example.askanyone.models.CompleteGoogleRequest
 import com.example.askanyone.models.CreateAnswerRequest
-import com.example.askanyone.models.CreateQuestionRequest
 import com.example.askanyone.models.FcmTokenRequest
 import com.example.askanyone.models.GoogleRequest
 import com.example.askanyone.models.GoogleResponse
@@ -21,6 +19,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.POST
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Query
 import retrofit2.http.Multipart
 import retrofit2.http.Part
 import retrofit2.http.Path
@@ -31,6 +30,11 @@ interface ApiServiceInterface {
     suspend fun updateFcmToken(
         @Header("Authorization") token: String,
         @Body request: FcmTokenRequest
+    ): Response<Unit>
+
+    @DELETE("users/fcm-token")
+    suspend fun deleteFcmToken(
+        @Header("Authorization") token: String
     ): Response<Unit>
 
     // @Body means convert it into json and then send it via json body
@@ -61,6 +65,16 @@ interface ApiServiceInterface {
         @Header("Authorization") token: String
     ): Response<Question>
 
+    //@Multipart is used when you want to send different types of data in the same HTTP request, such as text fields and a file (image).
+    //RequestBody is used because Retrofit expects each multipart field to be wrapped as a request body.
+    //A RequestBody is an object that wraps the data you want to send to the server in the body of an HTTP request, along with information such as its content type.
+    //So what does RequestBody do?
+    //It converts your Kotlin object into something that can be sent in an HTTP request.
+
+    //Why MultipartBody.Part?
+    //Because a file needs more information than plain text:file name MIME type (image/jpeg)  binary data
+    //MultipartBody.Part stores all of this.
+
     @GET("questions/{id}")
     suspend fun getQuestionById(@Path("id") id: Int): Response<Question>
 
@@ -89,13 +103,13 @@ interface ApiServiceInterface {
         @Header("Authorization") token: String
     ): Response<List<Question>>
 
-    @Multipart
-    @POST("questions/ai")
-    suspend fun askAI(
-        @Header("Authorization") token: String,
-        @Part("question") question: RequestBody,
-        @Part image: MultipartBody.Part?
-    ): Response<AiResponse>
+    @GET("questions/search")
+    suspend fun searchQuestions(
+        @Query("q") query: String,
+        @Header("Authorization") token: String
+    ): Response<List<Question>>
+
+
 
     @POST("auth/google")
     suspend fun googleLogin(

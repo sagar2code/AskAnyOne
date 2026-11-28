@@ -2,6 +2,9 @@
 backend/node_modules/
 backend/.env
 
+# Firebase credentials
+backend/config/firebase-service-account.json
+
 # Android
 android/.gradle/
 android/build/
