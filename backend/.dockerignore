@@ -1,0 +1,8 @@
+node_modules
+npm-debug.log
+.git
+.env
+.env.*
+config/firebase-service-account.json
+Dockerfile
+docker-compose.yml

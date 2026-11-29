@@ -1,12 +1,16 @@
 import admin from "firebase-admin";
 import { createRequire } from "module";
 
-const require = createRequire(import.meta.url);
-const serviceAccount = require("./firebase-service-account.json");
+function loadServiceAccount() {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_B64) {
+    const json = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, "base64").toString("utf8");
+    return JSON.parse(json);
+  }
+  const require = createRequire(import.meta.url);
+  return require("./firebase-service-account.json"); // local dev only
+}
 
-admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
-});
+admin.initializeApp({ credential: admin.credential.cert(loadServiceAccount()) });
 
 export default admin;
 

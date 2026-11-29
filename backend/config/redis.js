@@ -11,8 +11,11 @@ function logState(state, msg) {
 
 const client = createClient({
   url: process.env.REDIS_URL || "redis://127.0.0.1:6379",
-  disableOfflineQueue: true, // when Redis is down, commands fail fast instead of hanging requests
-  socket: { reconnectStrategy: (retries) => Math.min(retries * 200, 5000) },
+  disableOfflineQueue: true,
+  socket: {
+    family: 0, // allow IPv4 or IPv6 (Railway private network)
+    reconnectStrategy: (retries) => Math.min(retries * 200, 5000),
+  },
 });
 
 client.on("ready", () => logState("up", "connected"));
